@@ -92,6 +92,19 @@ $logger->info( 'Application démarrée' ) ;
 les erreurs PHP et exceptions non capturées sont donc interceptées
 automatiquement.
 
+Pour un **journal dédié**, créé à côté du journal principal (un journal des
+accès, une piste d'audit…), mettez `REGISTER_ERROR_HANDLER` à `false` : sinon il
+s'enregistre lui aussi, prend la place du journal principal et reçoit toutes les
+erreurs PHP de l'application.
+
+```php
+$access = new MonoLogManager
+([
+    'directory'            => '/var/log/myapp' ,
+    'registerErrorHandler' => false , // les erreurs PHP restent dans le journal principal
+] , name: 'access' )->createLogger() ;
+```
+
 ### Options
 
 Le tableau `$init` est indexé par [`MonoLogParam`](enums.md) :
@@ -107,6 +120,7 @@ Le tableau `$init` est indexé par [`MonoLogParam`](enums.md) :
 | `ALLOW_INLINE_LINE_BREAKS` | `true` | Conserver les messages multi-lignes en ligne. |
 | `IGNORE_EMPTY_CONTEXT_AND_EXTRA` | `true` | Ignorer `context`/`extra` vides. |
 | `INCLUDE_STACK_TRACES` | `false` | Inclure les traces d'exception. |
+| `REGISTER_ERROR_HANDLER` | `true` | Si `createLogger()` enregistre le logger auprès du `ErrorHandler` de Monolog (erreurs PHP, exceptions non capturées, erreurs fatales). `false` pour un journal dédié. |
 
 Le `LineFormatter` est construit paresseusement et mis en cache ; récupérez-le
 avec `getFormatter()`.

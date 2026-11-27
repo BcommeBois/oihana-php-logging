@@ -48,6 +48,7 @@ $manager = new MonoLogManager([
 | `MonoLogParam::LEVEL` | `'level'` |
 | `MonoLogParam::MAX_FILES` | `'maxFiles'` |
 | `MonoLogParam::PATTERN` | `'pattern'` |
+| `MonoLogParam::REGISTER_ERROR_HANDLER` | `'registerErrorHandler'` |
 
 See [Managers](managers.md) for the meaning and default of each option.
 

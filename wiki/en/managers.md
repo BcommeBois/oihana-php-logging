@@ -90,6 +90,19 @@ $logger->info( 'Application started' ) ;
 `createLogger()` also registers the logger with Monolog's `ErrorHandler`, so PHP
 errors and uncaught exceptions are captured automatically.
 
+For a **dedicated log** created next to the main one (an access log, an audit
+trail…), set `REGISTER_ERROR_HANDLER` to `false` : otherwise it registers itself
+as well, takes over from the main log, and receives every PHP error of the
+application.
+
+```php
+$access = new MonoLogManager
+([
+    'directory'            => '/var/log/myapp' ,
+    'registerErrorHandler' => false , // the PHP errors stay in the main log
+] , name: 'access' )->createLogger() ;
+```
+
 ### Options
 
 The `$init` array is keyed by [`MonoLogParam`](enums.md):
@@ -105,6 +118,7 @@ The `$init` array is keyed by [`MonoLogParam`](enums.md):
 | `ALLOW_INLINE_LINE_BREAKS` | `true` | Keep multi-line messages inline. |
 | `IGNORE_EMPTY_CONTEXT_AND_EXTRA` | `true` | Drop empty `context`/`extra`. |
 | `INCLUDE_STACK_TRACES` | `false` | Include exception stack traces. |
+| `REGISTER_ERROR_HANDLER` | `true` | Whether `createLogger()` registers the logger with Monolog's `ErrorHandler` (PHP errors, uncaught exceptions, fatal errors). `false` for a dedicated log. |
 
 The `LineFormatter` is built lazily and cached; retrieve it with
 `getFormatter()`.

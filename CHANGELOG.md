@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.1.0] - 2026-11-27
 
+### Added
+- **A dedicated log can leave the PHP errors to the main one.**
+  `MonoLogManager::createLogger()` always registered the new logger with
+  Monolog's `ErrorHandler`. Right for the main log of an application, wrong for
+  a second one : it registered itself as well, took over from the main log, and
+  received every PHP error, uncaught exception and fatal error of the
+  application. The new option `MonoLogParam::REGISTER_ERROR_HANDLER`
+  (`registerErrorHandler`, default `true`) turns the registration off ; the
+  default keeps the former behaviour.
+  - **Docs:** the `MonoLogManager` docblocks ; `wiki/{fr,en}/managers.md` (when
+    to turn it off, an example, the options table) ; `wiki/{fr,en}/enums.md`.
+  - **Tests:** `MonoLogManagerTest` — the default, the option read like the
+    other booleans, the PHP error and exception handlers taken over by default
+    and left alone when it is off (the log file still written). The removed
+    condition, the inverted condition, a `false` default and an ignored option
+    each turn the suite red. The fatal error handler is set by the same call,
+    but cannot be undone in a test, so no test reads it.
+
 ### Changed
 - **PHPUnit 13.** `phpunit/phpunit` `^13` (13.4) ; `phpunit.xml` on the 13.4
   schema, `cacheResult` replaced by `recordTestRunHistory` (deprecated in 13,

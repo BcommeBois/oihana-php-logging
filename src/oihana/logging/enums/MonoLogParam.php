@@ -19,4 +19,5 @@ class MonoLogParam
     public const string LEVEL                          = 'level' ;
     public const string MAX_FILES                      = 'maxFiles' ;
     public const string PATTERN                        = 'pattern' ;
+    public const string REGISTER_ERROR_HANDLER         = 'registerErrorHandler' ;
 }

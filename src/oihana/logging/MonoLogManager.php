@@ -24,7 +24,8 @@ use oihana\logging\enums\MonoLogParam;
  * When a log directory does not exist, it is automatically created using the configured `dirPermissions`
  * and a temporary `umask` of 0002 to ensure group writable directories (e.g., 0664 / 2775)
  * for collaborative environments.
- * - Automatic error and exception handling registration via Monolog's ErrorHandler.
+ * - Automatic error and exception handling registration via Monolog's ErrorHandler, which a dedicated
+ *   log turns off with `registerErrorHandler` : PHP errors then stay in the main log of the application.
  *
  * Example usage:
  * ```php
@@ -63,7 +64,8 @@ class MonoLogManager extends LoggerManager
      *     includeStackTraces?          : bool|null   , // Whether to include exception stack traces.
      *     ignoreEmptyContextAndExtra?  : bool|null   , // Whether to ignore empty context and extra.
      *     level?                       : int|null    , // Default log level (Monolog\Level).
-     *     maxFiles?                    : int|null      // Maximum number of rotating log files.
+     *     maxFiles?                    : int|null    , // Maximum number of rotating log files.
+     *     registerErrorHandler?        : bool|null     // Whether createLogger() registers the logger as the PHP error handler (default true).
      * } $init Optional initialization options.
      *
      * A permission given as a **string** is read as octal digits (`"0664"`) ; given as an
@@ -87,6 +89,7 @@ class MonoLogManager extends LoggerManager
         $this->ignoreEmptyContextAndExtra = $init[ MonoLogParam::IGNORE_EMPTY_CONTEXT_AND_EXTRA ] ?? $this->ignoreEmptyContextAndExtra ;
         $this->level                      = $level instanceof Level ? $level : intval( $level ) ;
         $this->maxFiles                   = intval( $init[ MonoLogParam::MAX_FILES ] ?? $this->maxFiles ) ;
+        $this->registerErrorHandler       = boolval( $init[ MonoLogParam::REGISTER_ERROR_HANDLER ] ?? $this->registerErrorHandler ) ;
     }
 
     /**
@@ -146,10 +149,22 @@ class MonoLogManager extends LoggerManager
     public int $maxFiles = 0 ;
 
     /**
+     * Whether {@see createLogger()} registers the logger with Monolog's ErrorHandler.
+     *
+     * When true (the default), the logger receives the PHP errors, the uncaught exceptions and the fatal
+     * errors. A dedicated log, created next to the main log of an application, sets it to false : it then
+     * receives only what is written to it, and the PHP errors stay in the main log.
+     *
+     * @var bool
+     */
+    public bool $registerErrorHandler = true ;
+
+    /**
      * Creates and configures a logger instance.
      *
-     * This method sets up a logger with a rotating file handler, custom formatter,
-     * and registers it for error handling to capture system errors and exceptions.
+     * This method sets up a logger with a rotating file handler and a custom formatter. When
+     * {@see $registerErrorHandler} is true (the default), it also registers the logger with Monolog's
+     * ErrorHandler, to capture the PHP errors, the uncaught exceptions and the fatal errors.
      *
      * @return LoggerInterface The configured logger instance.
      */
@@ -172,7 +187,10 @@ class MonoLogManager extends LoggerManager
 
         $logger->pushHandler( $handler );
 
-        ErrorHandler::register( $logger ) ;
+        if( $this->registerErrorHandler )
+        {
+            ErrorHandler::register( $logger ) ;
+        }
 
         return $logger ;
     }
